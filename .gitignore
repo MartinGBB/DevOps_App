@@ -19,6 +19,8 @@
 # Mono auto generated files
 mono_crash.*
 
+*.pem
+
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/
@@ -482,3 +484,28 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Local .terraform directory (contains binaries and modules)
+**/.terraform/*
+
+# .tfstate files (contains sensitive infrastructure data)
+*.tfstate
+*.tfstate.*
+
+# Crash logs
+*.log
+
+# Sensitive variable files (where secrets are stored)
+*.tfvars
+*.tfvars.json
+
+# Local environment variables and overrides
+.terraform.tfstate.lock.info
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI configuration files
+.terraformrc
+terraform.rc
