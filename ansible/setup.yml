@@ -1,0 +1,46 @@
+---
+- name: Preparar servidor como Host Docker
+  hosts: servidores_web
+  become: yes # Usa privilegios de administrador
+
+  tasks:
+    - name: 1. Atualizar o cache de pacotes do Ubuntu
+      apt:
+        update_cache: yes
+
+    - name: 2. Instalar pacotes pre-requisitos
+      apt:
+        name:
+          - apt-transport-https
+          - ca-certificates
+          - curl
+          - software-properties-common
+        state: present
+
+    - name: 3. Adicionar a chave de seguranca (GPG) oficial do Docker
+      apt_key:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        state: present
+
+    - name: 4. Adicionar o repositorio oficial do Docker
+      apt_repository:
+        repo: deb [arch=amd64] https://download.docker.com/linux/ubuntu jammy stable
+        state: present
+
+    - name: 5. Instalar o Docker no servidor
+      apt:
+        name: docker-ce
+        state: present
+        update_cache: yes
+
+    - name: 6. Garantir que o Docker esta rodando e inicia com o sistema
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: 7. Dar permissao ao usuario 'ubuntu' para usar o Docker
+      user:
+        name: ubuntu
+        groups: docker
+        append: yes
