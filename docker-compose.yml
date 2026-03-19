@@ -1,0 +1,12 @@
+services:
+  app-calculations:
+    image: app-calculations:v1
+
+    container_name: calculations-service
+
+    # Configuração de Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
