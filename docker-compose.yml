@@ -3,7 +3,8 @@ services:
     image: app-calculations:v1
 
     container_name: calculations-service
-
+    stdin_open: true # Permite entrada de dados
+    tty: true # Simula um terminal real
     # Configuração de Logging
     logging:
       driver: "json-file"
