@@ -34,20 +34,19 @@ jobs:
     name: Deploy in AWS
     needs: build-and-test
     runs-on: ubuntu-latest
+    steps:
+      - name: Connect AWS server and updating
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.AWS_HOST }}
+          username: ubuntu
+          key: ${{ secrets.AWS_SSH_KEY }}
+          script: |
+            # 1. Entra na pasta do projeto
+            cd /home/ubuntu/ProjetoDevOps
 
-  steps:
-    - name: Connect AWS server and updating
-      uses: appleboy/ssh-action@v1.0.3
-      with:
-        host: ${{ secrets.AWS_HOST }}
-        username: ubuntu
-        key: ${{ secrets.AWS_SSH_KEY }}
-        script: |
-          # 1. Entra na pasta do projeto
-          cd /home/ubuntu/ProjetoDevOps
+            # 2. Atualiza o código fonte na máquina
+            git pull origin fase-2
 
-          # 2. Atualiza o código fonte na máquina
-          git pull origin fase-2
-
-          # 3. Reconstruir a imagem e rodar o contêiner
-          docker-compose up -d --build
+            # 3. Reconstruir a imagem e rodar o contêiner
+            docker-compose up -d --build
