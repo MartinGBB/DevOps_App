@@ -42,11 +42,18 @@ jobs:
           username: ubuntu
           key: ${{ secrets.AWS_SSH_KEY }}
           script: |
-            # 1. Entra na pasta do projeto
+            # 1. Verifica se a pasta existe. Se não existir, faz o clone inicial
+            if [ ! -d "/home/ubuntu/ProjetoDevOps" ]; then
+              echo "Pasta não encontrada. Iniciando o primeiro clone do repositório"
+              git clone -b fase-2 https://github.com/MartinGBB/ProjetoDevOps.git /home/ubuntu/ProjetoDevOps
+            fi
+
+            # 2. Entra na pasta do projeto
             cd /home/ubuntu/ProjetoDevOps
 
-            # 2. Atualiza o código fonte na máquina
+            # 3. Atualiza o código fonte na máquina
+            git checkout fase-2
             git pull origin fase-2
 
-            # 3. Reconstruir a imagem e rodar o contêiner
-            docker-compose up -d --build
+            # 4. Reconstruir a imagem e rodar o contêiner
+            sudo docker compose up -d --build
