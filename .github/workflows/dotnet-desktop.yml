@@ -1,29 +1,53 @@
-name: .NET Core Desktop
+name: Pipeline CI/CD - AppCalculations
 
 on:
   push:
-    branches: [ "fase-1" ]
+    branches: ["fase-2"]
   pull_request:
-    branches: [ "fase-1" ]
+    branches: ["fase-2"]
 
 jobs:
+  ## CI
   build-and-test:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Set up .NET
-      uses: actions/setup-dotnet@v4
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build project
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Execute tests
+        run: dotnet test --no-build --configuration Release --verbosity normal
+
+  ## CD
+  deploy:
+    name: Deploy in AWS
+    needs: build-and-test
+    runs-on: ubuntu-latest
+
+  steps:
+    - name: Connect AWS server and updating
+      uses: appleboy/ssh-action@v1.0.3
       with:
-        dotnet-version: '8.0.124'
+        host: ${{ secrets.AWS_HOST }}
+        username: ubuntu
+        key: ${{ secrets.AWS_SSH_KEY }}
+        script: |
+          # 1. Entra na pasta do projeto
+          cd /home/ubuntu/ProjetoDevOps
 
-    - name: Restore dependencies
-      run: dotnet restore
+          # 2. Atualiza o código fonte na máquina
+          git pull origin fase-2
 
-    - name: Build project
-      run: dotnet build --no-restore --configuration Release
-
-    - name: Execute tests
-      run: dotnet test --no-build --configuration Release --verbosity normal
+          # 3. Reconstruir a imagem e rodar o contêiner
+          docker-compose up -d --build
